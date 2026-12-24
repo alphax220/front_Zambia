@@ -1,0 +1,13 @@
+# Dépendances Node.js
+node_modules/
+
+# Fichiers temporaires
+dist/
+build/
+
+# Variables d'environnement
+.env
+.env.*
+
+# Logs
+npm-debug.log*
