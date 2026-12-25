@@ -345,13 +345,20 @@ export default function OrderPage() {
 
       {showCongrats && (
         <CongratsCard
-          motivationId={order.items.find((i) => i.motivationId)?.motivationId}
+          motivationId={
+            order.motivationId ||
+            order.items.find((i) => i.motivationId)?.motivationId ||
+            null
+          }
           orderSummary={{
-            productName: order.items.length === 1 ? order.items[0].productName : `${order.items.length} articles`,
+            productName:
+              order.items.length === 1
+                ? order.items[0].productName
+                : `${order.items.length} articles`,
             colorName: order.items[0]?.colorName,
             colorHex: order.items[0]?.colorHex,
             size: order.items[0]?.size,
-            quantity: order.items.reduce((s, i) => s + i.quantity, 0),
+            quantity: order.items.reduce((s, i) => s + (i.quantity || 0), 0),
             total: order.totalPrice,
           }}
           onClose={() => setShowCongrats(false)}

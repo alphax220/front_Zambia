@@ -1,0 +1,2 @@
+Copiez votre modèle ici sous le nom exact : tshirt.fbx
+(diffuse.jpg et normal.jpg sont déjà en place)

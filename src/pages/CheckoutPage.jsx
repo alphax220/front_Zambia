@@ -78,11 +78,16 @@ export default function CheckoutPage() {
     setSubmitting(true)
     await new Promise((r) => setTimeout(r, 600))
 
+    const primaryMotivation =
+      items.find((i) => i.motivationId)?.motivationId || null
+
     const order = createOrder({
       items: items.map((i) => ({ ...i })),
       totalPrice,
       customer: { ...form },
       paymentMethod: method,
+      // Motivation principale pour la carte de félicitations
+      motivationId: primaryMotivation,
     })
 
     clearCart()

@@ -1,4 +1,5 @@
 import { Routes, Route, Link } from 'react-router-dom'
+import PageTransition from './components/PageTransition'
 import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
@@ -25,7 +26,65 @@ import {
   MessageCircle,
   Layers,
   Palette,
+  Heart,
 } from 'lucide-react'
+
+function DesktopHeader() {
+  const { t, lang, toggleLang } = useLang()
+  const { totalItems } = useCart()
+
+  return (
+    <header className="hidden lg:block sticky top-0 z-50 bg-black text-white">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <Link to="/" className="flex items-center gap-2 shrink-0">
+          <span className="font-black text-xl tracking-tight">ZAMBIA</span>
+          <span className="text-[10px] font-bold bg-brand text-black px-1.5 py-0.5 rounded leading-none">
+            STORE
+          </span>
+        </Link>
+
+        <nav className="flex items-center gap-7 text-sm font-medium">
+          <Link to="/product/classic-tee" className="hover:text-brand transition">
+            {lang === 'en' ? 'Shop' : 'Boutique'}
+          </Link>
+          <Link to="/blog" className="hover:text-brand transition">
+            Blog
+          </Link>
+          <Link to="/orders" className="hover:text-brand transition">
+            {lang === 'en' ? 'Orders' : 'Commandes'}
+          </Link>
+          <Link to="/sav" className="hover:text-brand transition">
+            SAV
+          </Link>
+          <Link to="/admin/colors" className="hover:text-brand transition text-gray-400">
+            Admin
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="flex items-center gap-1.5 text-xs border border-white/25 rounded-full px-3 py-1.5 hover:border-brand/60 transition"
+            title={t('language')}
+          >
+            <Globe size={14} />
+            {lang.toUpperCase()}
+          </button>
+          <Link to="/cart" className="relative p-1.5 hover:text-brand transition" aria-label={t('cart')}>
+            <ShoppingCart size={20} />
+            {totalItems > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 bg-brand text-black text-[10px] font-bold rounded-full flex items-center justify-center">
+                {totalItems > 9 ? '9+' : totalItems}
+              </span>
+            )}
+          </Link>
+        </div>
+      </div>
+      <div className="h-1 bg-brand" />
+    </header>
+  )
+}
 
 function Home() {
   const { t, lang, toggleLang } = useLang()
@@ -63,8 +122,9 @@ function Home() {
   ]
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col pb-20">
-      <header className="flex items-center justify-between px-4 py-3 sticky top-0 z-30 bg-black/90 backdrop-blur">
+    <div className="min-h-screen bg-black text-white flex flex-col lg:pb-0 pb-20">
+      {/* Mobile header */}
+      <header className="lg:hidden flex items-center justify-between px-4 py-3 sticky top-0 z-30 bg-black/90 backdrop-blur">
         <span className="font-bold tracking-[0.2em] text-sm">ZAMBIA</span>
         <div className="flex items-center gap-3">
           <button
@@ -88,19 +148,24 @@ function Home() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 pt-6 pb-8">
-        {/* Hero */}
-        <section className="text-center mb-10">
-          <p className="text-brand text-xs font-semibold tracking-widest uppercase mb-2">
+      {/* Desktop header */}
+      <DesktopHeader />
+
+      <main className="flex-1">
+        {/* Hero — mobile & desktop */}
+        <section className="text-center px-4 pt-10 pb-12 lg:pt-20 lg:pb-16 max-w-4xl mx-auto">
+          <p className="text-brand text-xs font-semibold tracking-widest uppercase mb-3">
             {lang === 'en' ? 'Print · Style · Africa' : 'Impression · Style · Afrique'}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">{t('home_title')}</h1>
-          <p className="text-gray-400 text-sm sm:text-base max-w-sm mx-auto mb-8">
+          <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold mb-4 leading-tight tracking-tight">
+            {t('home_title')}
+          </h1>
+          <p className="text-gray-400 text-sm sm:text-base lg:text-lg max-w-xl mx-auto mb-8 lg:mb-10">
             {t('home_subtitle')}
           </p>
           <Link
             to="/product/classic-tee"
-            className="inline-flex items-center gap-2 bg-brand text-black font-bold px-8 py-3.5 rounded-xl active:scale-95 transition shadow-lg shadow-brand/20"
+            className="inline-flex items-center gap-2 bg-brand text-black font-bold px-8 py-3.5 lg:px-10 lg:py-4 rounded-xl active:scale-95 transition shadow-lg shadow-brand/20 hover:bg-brand-dark"
           >
             <Sparkles size={18} />
             {t('see_classic')}
@@ -108,28 +173,28 @@ function Home() {
         </section>
 
         {/* Feature grid */}
-        <section className="grid grid-cols-2 gap-3 mb-8">
+        <section className="px-4 lg:px-6 max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5 mb-10 lg:mb-16">
           {features.map((f) => (
             <Link
               key={f.to}
               to={f.to}
-              className="card-lift rounded-2xl bg-white/5 border border-white/10 p-4 hover:border-white/25 transition"
+              className="card-lift rounded-2xl bg-white/5 border border-white/10 p-4 lg:p-6 hover:border-white/25 transition"
             >
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${f.color}`}>
+              <div className={`w-9 h-9 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center mb-3 ${f.color}`}>
                 <f.icon size={18} />
               </div>
-              <p className="font-semibold text-sm">{f.title}</p>
-              <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">{f.desc}</p>
+              <p className="font-semibold text-sm lg:text-base">{f.title}</p>
+              <p className="text-[11px] lg:text-xs text-gray-400 mt-0.5 leading-snug">{f.desc}</p>
             </Link>
           ))}
         </section>
 
         {/* Highlights */}
-        <section className="space-y-3 mb-8">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+        <section className="px-4 lg:px-6 max-w-5xl mx-auto space-y-3 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-5 mb-10 lg:mb-16">
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider lg:col-span-3 mb-1">
             {lang === 'en' ? 'Experience' : 'Expérience'}
           </p>
-          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-4 flex gap-3 items-start">
+          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-4 lg:p-5 flex gap-3 items-start">
             <Layers size={20} className="text-brand flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-sm">
@@ -142,7 +207,7 @@ function Home() {
               </p>
             </div>
           </div>
-          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-4 flex gap-3 items-start">
+          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-4 lg:p-5 flex gap-3 items-start">
             <Headphones size={20} className="text-brand flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-sm">
@@ -155,7 +220,7 @@ function Home() {
               </p>
             </div>
           </div>
-          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-4 flex gap-3 items-start">
+          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-4 lg:p-5 flex gap-3 items-start">
             <Palette size={20} className="text-brand flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-sm">
@@ -170,8 +235,8 @@ function Home() {
           </div>
         </section>
 
-        {/* Admin shortcuts (demo) */}
-        <section className="border-t border-white/10 pt-6">
+        {/* Admin shortcuts */}
+        <section className="px-4 lg:px-6 max-w-5xl mx-auto border-t border-white/10 pt-6 pb-12 lg:pb-20">
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
             {lang === 'en' ? 'Admin tools' : 'Outils admin'}
           </p>
@@ -192,15 +257,17 @@ function Home() {
         </section>
       </main>
 
-      <BottomNav />
+      {/* Bottom nav — mobile only */}
+      <div className="lg:hidden">
+        <BottomNav />
+      </div>
     </div>
   )
 }
 
-export default function App() {
+function AnimatedRoutes() {
   return (
-    <>
-      <RetargetBanner />
+    <PageTransition>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/product/:slug" element={<ProductPage />} />
@@ -214,6 +281,15 @@ export default function App() {
         <Route path="/admin/publish" element={<AdminPublishPage />} />
         <Route path="/admin/colors" element={<AdminColorsPage />} />
       </Routes>
+    </PageTransition>
+  )
+}
+
+export default function App() {
+  return (
+    <>
+      <RetargetBanner />
+      <AnimatedRoutes />
       <MusicPlayer />
     </>
   )

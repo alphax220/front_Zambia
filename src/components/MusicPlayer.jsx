@@ -139,11 +139,18 @@ export default function MusicPlayer() {
     const audio = audioRef.current
     if (!audio) return
     const wasPlaying = isPlaying
+    const onError = () => {
+      // Piste inaccessible → passer à la suivante sans bloquer l’UI
+      setIsPlaying(false)
+      setTimeout(() => next(), 400)
+    }
+    audio.addEventListener('error', onError)
     audio.src = current.src
     audio.load()
     if (wasPlaying) {
       audio.play().catch(() => setIsPlaying(false))
     }
+    return () => audio.removeEventListener('error', onError)
   }, [currentIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const togglePlay = () => {
@@ -181,11 +188,11 @@ export default function MusicPlayer() {
     <>
       <audio ref={audioRef} preload="metadata" />
 
-      {/* FAB */}
+      {/* FAB — au-dessus de la bottom nav mobile, coin bas-droit sur desktop */}
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        className={`fixed bottom-24 right-4 z-50 w-12 h-12 rounded-full shadow-lg flex items-center justify-center active:scale-95 transition ${
+        className={`fixed bottom-24 lg:bottom-6 right-4 z-50 w-12 h-12 rounded-full shadow-lg flex items-center justify-center active:scale-95 transition ${
           isPlaying ? 'bg-brand text-black' : 'bg-black text-brand'
         }`}
         aria-label={t('music')}

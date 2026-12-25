@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Heart, RefreshCw, Sparkles } from 'lucide-react'
 import { useFavorites } from '../contexts/FavoritesContext'
 import { useLang } from '../contexts/LanguageContext'
 import { getPodRecommendations } from '../services/api'
+import { pickDesigns } from '../lib/podRanking'
 
 const INTEREST_OPTIONS = [
   { id: 'animal', label: { fr: 'Animaux', en: 'Animals' } },
@@ -24,11 +25,16 @@ export default function PodGallery({ onSelectDesign }) {
   const [loading, setLoading] = useState(true)
   const [refreshedAt, setRefreshedAt] = useState(null)
 
+  // Un nouveau favori ne doit pas remélanger la grille sous le doigt
+  const tastes = useRef({})
+  tastes.current = { interests, favorites }
+
   const load = useCallback(() => {
+    const { interests, favorites } = tastes.current
     setLoading(true)
-    getPodRecommendations({ interests, limit: 12 })
+    getPodRecommendations({ interests, limit: 24 })
       .then((res) => {
-        setDesigns(res.data.designs || res.data)
+        setDesigns(pickDesigns(res.data.designs || res.data, interests, favorites))
         setRefreshedAt(res.data.refreshed_at || new Date().toISOString())
       })
       .catch(() => {
@@ -47,21 +53,17 @@ export default function PodGallery({ onSelectDesign }) {
           { id: 111, name: 'Bold Numbers', category: 'typography', image_path: 'https://placehold.co/400x400/000/fff?text=23' },
           { id: 112, name: 'Sunset Gradient', category: 'abstract', image_path: 'https://placehold.co/400x400/9d0208/faa307?text=Sunset' },
         ]
-        const sorted = [...pool].sort((a, b) => {
-          const aIn = interests.includes(a.category) ? 0 : 1
-          const bIn = interests.includes(b.category) ? 0 : 1
-          if (aIn !== bIn) return aIn - bIn
-          return Math.random() - 0.5
-        })
-        setDesigns(sorted)
+        setDesigns(pickDesigns(pool, interests, favorites))
         setRefreshedAt(new Date().toISOString())
       })
       .finally(() => setLoading(false))
-  }, [interests])
+  }, [])
 
+  // Au chargement de la page, puis quand les centres d'intérêt sont modifiés ici
+  const [interestChoice, setInterestChoice] = useState(0)
   useEffect(() => {
     load()
-  }, [load])
+  }, [load, interestChoice])
 
   const L = {
     fr: {
@@ -108,7 +110,11 @@ export default function PodGallery({ onSelectDesign }) {
           return (
             <button
               key={opt.id}
-              onClick={() => (active ? removeInterest(opt.id) : addInterest(opt.id))}
+              onClick={() => {
+                if (active) removeInterest(opt.id)
+                else addInterest(opt.id)
+                setInterestChoice((n) => n + 1)
+              }}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                 active ? 'bg-black text-white' : 'bg-white border border-gray-200 text-gray-700'
               }`}

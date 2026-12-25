@@ -37,7 +37,7 @@ export default function BottomNav() {
   ]
 
   return (
-    <nav className="bottom-nav text-white" role="navigation" aria-label="Main">
+    <nav className="bottom-nav text-white lg:hidden" role="navigation" aria-label="Main">
       {items.map(({ to, icon: Icon, label, match, badge }) => {
         const active = match(pathname)
         return (
